@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marathon Timer (Productivity)</title>
-<meta name="claude:search" content="A reusable study-session control panel for finishing an assignment in one long sitting. It shows a live countdown to a deadline you set, a work-block timer to the next break, checkpoints broken into micro-tasks you check off, and a break timer, a settings panel to paste a new plan, PDF export of any plan as a checklist, and a stats tab with session and lifetime totals for work time, tasks beaten, breaks and game wins. Dark violet with a lime accent, like a game HUD or pomodoro timer.">
+<meta name="claude:search" content="A reusable study-session control panel for finishing an assignment in one long sitting. It shows a live countdown to a deadline you set, a work-block timer to the next break, checkpoints broken into micro-tasks you check off, and a break timer, a settings panel to paste a new plan, PDF export of any plan as a checklist, a stats tab with session and lifetime totals, and a save file that carries everything to another browser. Dark violet with a lime accent, like a game HUD or pomodoro timer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -514,7 +514,7 @@ body.over #blk,body.over #mBlk{color:#ff4d5e}
 </div></section>
 </main>
 <section id="vShelf" hidden><div class="wrap">
-  <div class="top"><div><h2>Professor Mara's office</h2><p class="o-tier" id="oTier"></p></div><div class="row"><button class="ghost" id="wdBtn"><svg viewBox="0 0 60 72" aria-hidden="true"><path d="M14 20Q6 26 6 40V58Q6 68 16 68H44Q54 68 54 58V40Q54 26 46 20Z" fill="#f5c96b" stroke="currentColor" stroke-width="5"/><rect x="12" y="6" width="36" height="13" rx="4" fill="currentColor"/></svg><span id="wdBal">Wardrobe</span></button><button class="ghost" id="newProj">Plan a new project</button><button class="ghost" id="addEnd">Add a bookend</button><button class="ghost" id="updShelf">Update shelf</button></div></div>
+  <div class="top"><div><h2>Professor Mara's office</h2><p class="o-tier" id="oTier"></p></div><div class="row"><button class="ghost" id="wdBtn"><svg viewBox="0 0 60 72" aria-hidden="true"><path d="M14 20Q6 26 6 40V58Q6 68 16 68H44Q54 68 54 58V40Q54 26 46 20Z" fill="#f5c96b" stroke="currentColor" stroke-width="5"/><rect x="12" y="6" width="36" height="13" rx="4" fill="currentColor"/></svg><span id="wdBal">Wardrobe</span></button><button class="ghost" id="newProj">Plan a new project</button><button class="ghost" id="addEnd">Add a bookend</button><button class="ghost" id="updShelf">Update shelf</button><button class="ghost" id="ssBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 3v6h9V3M7 21v-7h10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Save state</button></div></div>
   <div id="deskCard"></div>
   <div id="cbDesk"></div>
   <div id="studyCard"></div>
@@ -826,6 +826,26 @@ body.beach{--scene:url(scene/beach.webp) 50% 50%/cover}body.night{--scene:url(sc
 <textarea id="noteTx" maxlength="1000" placeholder="For example: halfway through the rubric. Next up: the post-writing questions." aria-label="Note to future you"></textarea>
 <div class="row nmic"><button class="ghost" id="noteMic" hidden>🎤 Speak it</button><span id="noteMicSt" aria-live="polite"></span></div>
 <div class="row"><button class="go" id="noteSave">Save note and shelve</button><button class="ghost" id="noteSkip">Shelve without a note</button><button class="ghost" id="noteCancel">Cancel</button></div></div></div>
+<style>
+/* v106: save state */
+#ss{position:fixed;inset:0;z-index:60;background:rgba(10,5,25,.88);display:grid;place-items:center;padding:14px}
+.ssb{width:min(540px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg2);border:2px solid var(--acc);border-radius:20px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6);outline:0}
+.ssb h2{font-size:24px;margin:0 0 8px;display:flex;align-items:center;gap:10px}.ssb h2 svg{width:28px;height:28px;flex:none}
+.ssb h3{font:600 15px Inter,sans-serif;margin:6px 0 0;color:var(--ink)}
+.ssb p{color:var(--dim);margin:0 0 12px;font-size:15px}.ssb p b{color:var(--ink)}
+.ssb .row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.ssb table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:14px}
+.ssb th,.ssb td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.ssb th:first-child,.ssb td:first-child{text-align:left;color:var(--dim)}.ssb thead th{color:var(--dim);font-weight:600;font-size:12px}
+.ssb td.up{color:var(--acc);font-weight:600}.ssb td.dn,.ssb p.sswarn{color:#ffb35c}.ssb p.ssok{color:var(--acc)}
+.ssf{display:grid;gap:10px;margin:0 0 14px}.ssf p{margin:0}.ssf label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+.ssf input{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px;width:100%}
+.ssr{display:grid;grid-template-columns:minmax(0,1fr) 136px;gap:8px}.ssr.two{grid-template-columns:1fr 1fr}
+.ssw{text-align:center}.ssw img{width:min(170px,44vw);height:auto;display:block;margin:0 auto 6px}.ssw h2,.ssw .row{justify-content:center}
+#ssBtn svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+</style>
+<div id="ss" hidden role="dialog" aria-modal="true" aria-labelledby="ssT"><div class="ssb" id="ssBody" tabindex="-1"></div></div>
+<input type="file" id="ssFile" accept=".json,application/json" hidden>
 <div id="mnc" hidden role="dialog" aria-modal="true" aria-labelledby="mncT"><div class="mncb" id="mncBody" tabindex="-1"></div></div>
 <style>
 /* ---------- dev mode (demo) ---------- */
@@ -934,6 +954,21 @@ body.noir{--scene:url(scene/noir.webp) 50% 50%/cover}body.jazz{--scene:url(scene
 let DEMO=0,DMEM={};
 const localStorage={getItem:k=>DEMO?(k in DMEM?DMEM[k]:null):window.localStorage.getItem(k),setItem:(k,v)=>{if(DEMO)DMEM[k]=String(v);else window.localStorage.setItem(k,v)},removeItem:k=>{if(DEMO)delete DMEM[k];else window.localStorage.removeItem(k)}};
 const claude={use:n=>DEMO&&n!=='sample'?Promise.resolve(null):window.claude.use(n)};
+/* v106 (GitHub copy): the settings that make the timer personal (name, quick countdown times, check-in times, A/B calendar) are kept in this browser and travel inside the save file. None of them are in the code. */
+const SSK='marathon-setup-v1';
+const ssClock=(h,m)=>(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' a.m.':' p.m.');
+function ssClean(x){x=x&&typeof x==='object'?x:{};const str=(v,n)=>String(v==null?'':v).replace(/[<>&"`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,n),day=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v),o={};
+ o.name=str(x.name,24).replace(/[^\p{L}\p{N} .'-]/gu,'').trim();
+ o.pp=typeof x.pp==='string'&&/^\d{1,2}:\d{2}$/.test(x.pp)?x.pp:'';
+ const seen=new Set();o.ats=(Array.isArray(x.ats)?x.ats:[]).slice(0,6).map((a,i)=>{if(!a||typeof a!=='object')return null;const h=Math.floor(+a.h),m=Math.floor(+a.m);if(!(h>=0&&h<24&&m>=0&&m<60))return null;
+  let k=typeof a.k==='string'&&/^[a-z0-9]{1,12}$/.test(a.k)?a.k:'t'+(i+1);while(seen.has(k)||k==='pp'||k==='mid'||k==='edit')k+='x';seen.add(k);
+  const b0=str(a.b,48),n=a.n!=null?str(a.n,24):((/\((.+)\)\s*$/.exec(b0)||[])[1]||''),t=ssClock(h,m);
+  return {k,h,m,n,b:b0||(n?t+' ('+n+')':t),c:str(a.c,48)||'Until '+t}}).filter(Boolean);
+ o.five=[0,1].map(i=>{const v=Array.isArray(x.five)?x.five[i]:null;return typeof v==='number'&&v>=0&&v<1440?Math.floor(v):null});
+ o.abA=(Array.isArray(x.abA)?x.abA:[]).filter(day).slice(0,400);o.abB=(Array.isArray(x.abB)?x.abB:[]).filter(day).slice(0,400);
+ o.dd={};if(x.dd&&typeof x.dd==='object')Object.keys(x.dd).slice(0,50).forEach(k=>{if(day(x.dd[k]))o.dd[str(k,40)]=x.dd[k]});return o}
+let SETUP,SS_SET=false;try{const v=window.localStorage.getItem(SSK);SS_SET=v!=null;SETUP=ssClean(v?JSON.parse(v):null)}catch(e){SETUP=ssClean(null)}
+const ME=SETUP.name,cm=ME?', '+ME:'',SS_PPON=!!SETUP.pp;
 const KEY='crp1-marathon-v1';
 const DEFAULT_TITLE='Sample marathon';
 const DEFAULT_PLAN=`# Get set up
@@ -953,8 +988,8 @@ const DEFAULT_PLAN=`# Get set up
 const nextMidnight=()=>{const d=new Date();d.setHours(24,0,0,0);return d.getTime()};
 /* due dates (v95). A book's real due date: o.dd = 'YYYY-MM-DD' (date only: it is due when that day ends) and o.ddt = optional 'HH:MM' on that day. '' = none. It stays until he changes it.
    S.due is now only what the big clock counts down to (tonight's midnight, or a "Count down to" preset). Once it passes, the clock moves to the next midnight by itself: clockTo(). "Past due" is only ever said about dd.
-   DDSEED: optional built-in due dates by book id, used until that book's dd is set by hand. */
-const DDSEED={};
+   DDSEED: optional due dates by book id that arrive in a save file's settings, used until that book's dd is set by hand. */
+const DDSEED=SETUP.dd;
 const ddOf=o=>!o?'':typeof o.dd==='string'?o.dd:(o.pid&&DDSEED[o.pid])||'';
 const ddtOf=o=>o&&ddOf(o)&&/^\d\d:\d\d$/.test(o.ddt||'')?o.ddt:'';
 function dueAt(o){const d=ddOf(o);if(!/^\d{4}-\d\d-\d\d$/.test(d))return 0;const t=ddtOf(o),x=new Date(d+'T'+(t||'00:00'));if(isNaN(x.getTime()))return 0;if(!t)x.setDate(x.getDate()+1);return x.getTime()}
@@ -1038,18 +1073,18 @@ const settleOver=()=>{const o=Math.min(overNow(),OVERMAX);if(o>0){S.sandUsed+=Ma
 const away=()=>S.midPause===3&&!!S.frozen; /* stepped away for hours: paused through S.frozen like a check-in, no cold Mara, no pop-up */
 const iced=()=>!!S.frozen&&!S.midPause; /* a bridge or night check-in pauses the clock through S.frozen, but it is not a freeze */
 const isOpen=ci=>editing||((S.ov&&ci in S.ov)?S.ov[ci]:ci===curCp());
-const LINES=['One small step at a time. You have got this.','Smallest next step first. Then the next one.','Look at you go. Every check is a win.','Stay with me. Just this one task.','Your future self is cheering for you.'];
+const LINES=['One small step at a time. You have got this.','Smallest next step first. Then the next one.','Look at you go. Every check is a win.','Stay with me'+cm+'. Just this one task.','Your future self is cheering for you.'];
 function say(){const i=curCp(),n=S.cps.flatMap(c=>c.tasks).filter(t=>t.d).length;let t;
  if(!totN())t="Fresh desk, fresh start! Plan your next project and I\'ll keep time.";
- else if(!S.started)t="Hi there! I'm Professor Mara. Press start and we'll take it one small step at a time.";
+ else if(!S.started)t="Hi "+(ME||'there')+"! I'm Professor Mara. Press start and we'll take it one small step at a time.";
  else if(away()&&i>=0)t='Go take care of it. Your spot is saved, and I am staying warm this time.';
  else if(S.note&&S.workMs<90000&&S.mode==='work'&&!S.frozen&&i>=0)t='Your note from last time: "'+S.note.text.slice(0,160)+(S.note.text.length>160?'…':'')+'" Let\'s pick it up from there!';
  else if(i<0)t='All done! I am so proud of you. Go enjoy that victory royale.';
  else if(iced())t=FRZL[frzStage(Date.now())];
- else if(S.mode==='break'&&overNow()>0)t='Overtime! Every extra minute comes out of your hourglass. Back to it.';
+ else if(S.mode==='break'&&overNow()>0)t='Overtime! Every extra minute comes out of your hourglass. Back to it'+cm+'.';
  else if(S.mode==='break')t='Break time for both of us! I\'m playing too.';
  else if(S.mode==='earned')t='Checkpoint cleared! Go win one for me.';
- else if(STAR.on)t='STAR POWER! Three minutes to your break. Full speed, go go go!';
+ else if(STAR.on)t='STAR POWER! Three minutes to your break. Full speed'+cm+', go go go!';
  else if(sandMs()>=SAND)t='Your hourglass is full! A bonus round is yours whenever you want it.';
  else if(S.cfg.long&&S.rounds>0&&S.rounds%S.cfg.long===0)t='Snack, water, stretch. Professor\'s orders.';
  else t=(sandMs()>=60000?'You have '+Math.floor(sandMs()/60000)+' minutes of sand banked. ':'')+(document.body.classList.contains('night')?NLINES:LINES)[n%LINES.length];
@@ -1720,19 +1755,19 @@ const face=n=>'faces/'+n+'.webp';
 FACES.forEach(n=>{const im=new Image();im.src=face(n)});
 const RXL={
  task:["Nice! One more down.","That's how it's done.","Check! Keep that rhythm.","Boom. Next one.","Look at you go!","Another one bites the dust.","Crossed off. Love to see it."],
- fist:["Yes! Momentum!","Keep swinging!","That's the stuff! Next!","You're on a roll!"],
+ fist:["Yes! Momentum!","Keep swinging"+cm+"!","That's the stuff! Next!","You're on a roll!"],
  smug:["Under time. Told you you could.","Faster than planned. Sand in the bank!","Ahead of schedule? Who taught you that? Oh right. Me."],
  cp:["Checkpoint cleared! Ha! Go claim that break.","A whole checkpoint! That's a lap down.","Checkpoint done! I knew you had it."],
- start:["First up: {cp}. One small step at a time. Let's go!","Starting gun's fired. {cp} first!","Alright. {cp}. Eyes on the next task, nothing else."],
+ start:["First up: {cp}. One small step at a time. Let's go!","Starting gun's fired. {cp} first!","Alright"+cm+". {cp}. Eyes on the next task, nothing else."],
  newcp:["New checkpoint: {cp}. Fresh lap, let's go!","On to {cp}. Same energy!"],
  back:["Welcome back. Let's lock in.","Break's done, brain's charged. Back to it.","Okay. Focus mode."],
  badge:["Ooh, shiny. That one's yours.","Badge earned! Add it to the shelf.","Look what you got!"],
  secret:["Wait, a SECRET one?! How did you find that?!","No way. You found a hidden one!"],
- hour:["Another hour?! That trophy is huge!","Whoa! Look at the size of that thing!","An hour milestone! I'm going to need a bigger office."],
- boil:["I've been in this ice for FORTY-FIVE MINUTES!!"],
+ hour:["Another hour?! "+(ME?ME+", that":"That")+" trophy is huge!","Whoa! Look at the size of that thing!","An hour milestone! I'm going to need a bigger office."],
+ boil:["I've been in this ice for FORTY-FIVE MINUTES"+cm+"!!"],
  thaw:["Hmph. Don't think I've forgotten that."],
  sleepy:["So cold... so sleepy... come back soon...","Zzz... *shiver* ...still waiting..."],
- nervous:["Uh, hello? Break's over... the hourglass is draining...","Ahem! That was the end of break. Hello?"],
+ nervous:["Uh, "+(ME||"hello")+"? Break's over... the hourglass is draining...","Ahem! That was the end of break. Hello?"],
  finish:["You did it... I'm not crying, you're crying!","FINISHED! Oh, I'm so proud of you!"],
  blush:["Oh! You came back for this one. I saved your spot.","This book again? I kept it warm for you."]};
 const RX={q:[],on:false,t:0,typer:0,last:'',lastAt:0,badgeAt:0,lastCp:null};
@@ -1765,7 +1800,7 @@ function rxBlock(fresh){const i=curCp();if(i<0)return;const name=S.cps[i].t;
  if(fresh)react('determined','start',{cp:name});else if(RX.lastCp!==null&&RX.lastCp!==name)react('determined','newcp',{cp:name});else react('focused','back');RX.lastCp=name}
 
 /* ---------- Mara moods ---------- */
-const FRZL=['Brr! Timer is frozen. Handle what you need to, I will wait right here.','Brr... I\'ll make some tea while I wait.','Getting chilly in here. Scarf time.','It\'s snowing. In my office. Come back soon?','...','(muffled, furious noises from inside the ice)'];
+const FRZL=['Brr! Timer is frozen. Handle what you need to, I will wait right here.','Brr... I\'ll make some tea while I wait.','Getting chilly in here'+cm+'. Scarf time.','It\'s snowing. In my office. Come back soon?','...','(muffled, furious noises from inside the ice)'];
 function maraFx(){const pb=$('profBox');if(!pb)return;const st=frzStage(Date.now());
  for(let k=1;k<=5;k++)pb.classList.toggle('fz'+k,st>=k);
  pb.classList.toggle('game',S.started&&S.mode==='break'&&!S.frozen&&totN()>0);
@@ -1806,7 +1841,7 @@ const jarSVG=f=>`<svg viewBox="0 0 60 72" aria-hidden="true"><defs><clipPath id=
 /* v105: #jarBtn in the corner drawer replaced the beach and pajamas buttons; both live in the wardrobe. Its little jar fills like the big one */
 function wdLabel(){const bal=jarMs(),t=sandTxt(bal)+' of sand',b=$('wdBal'),j=$('jarBtn');if(b)b.textContent='Wardrobe · '+t;
  if(j){j.setAttribute('aria-label',"Sand jar and Mara's wardrobe, "+t);j.title='Sand jar and wardrobe · '+t;$('jbFill').setAttribute('y',(68-46*Math.min(1,bal/(FITCOST*2))).toFixed(1))}}
-const WDSAY={beach:['laughing','Beach episode! Sunscreen on, stopwatch ready. The tasks came with us.'],night:['sleepy','*yawn* Pajamas on, coffee poured. Let\'s finish this thing.']};
+const WDSAY={beach:['laughing','Beach episode! Sunscreen on, stopwatch ready. The tasks came with us'+cm+'.'],night:['sleepy','*yawn* Pajamas on, coffee poured. Let\'s finish this thing.']};
 let WDFROM=null;
 function wdRender(msg){const bal=jarMs(),cur=outfit(),el=$('wdBody');if(!el)return;
  const card=([id,n,d],free)=>{const own=free||!!(L.fits&&L.fits[id]),on=cur===id,th=(id?id+'/':'')+'mara/work.webp';
@@ -1825,13 +1860,13 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('#wdBtn,#jar
   if(bal<FITCOST){WDSURE='';wdRender('Not enough sand yet: '+sandTxt(FITCOST-bal+59999)+' more to go for '+f[1]+'.');return}
   if(WDSURE!==id){WDSURE=id;wdRender();const nb=document.querySelector('[data-wd="buy"][data-id="'+id+'"]');if(nb)nb.focus();return}
   WDSURE='';L.fits=L.fits||{};L.fits[id]={at:Date.now(),cost:FITCOST};saveL();try{lifeSoon()}catch(x){}wdWear(id);wdRender(f[1]+' is yours. '+sandTxt(jarMs())+' of sand left in the jar.');
-  try{chime();react('sparkle','A new outfit! How do I look?')}catch(x){}}});
+  try{chime();react('sparkle','A new outfit! How do I look'+cm+'?')}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wd').hidden){e.preventDefault();wdClose()}});
 if(wornFit()&&!outfit())setOutfit(wornFit());
 wdLabel();
 
 /* ---------- late-night mode: on by itself 10 p.m. to 5 a.m.; a manual tap wins until the next change ---------- */
-const NLINES=['Pajamas on, coffee hot. We are finishing this.','The whole building is asleep except us. Just this one task.','Tiny steps count double after ten.','Future you wakes up to this being DONE. Keep going!','One more check. I\'m right here, slippers and all.'];
+const NLINES=['Pajamas on, coffee hot. We are finishing this'+cm+'.','The whole building is asleep except us. Just this one task.','Tiny steps count double after ten.','Future you wakes up to this being DONE. Keep going!','One more check. I\'m right here, slippers and all.'];
 let NPER=null,MWAIT=null;
 const isNight=n=>{const h=new Date(n).getHours();return h>=22||h<5};
 function nightTick(now){const n=isNight(now);if(n===NPER)return;const first=NPER===null;NPER=n;
@@ -1861,7 +1896,7 @@ function midOpen(){const m=midNums(),a=dueAt(S),say=a?`<b>${esc(dueDay(S))}</b>$
  <p>${S.midKind===2&&S.midAt&&S.midN!=null&&doneN()>S.midN?`You've finished <b>${doneN()-S.midN} task${doneN()-S.midN===1?'':'s'}</b> since midnight. Look at you! `:''}Everything is paused, and nothing is being counted. You have <b>${m.n} task${m.n===1?'':'s'}</b> left, about <b>${hm(m.left*MIN)}</b> of work. ${due}</p>
  <button class="mnb slp" data-mnc="sleep"><b>Sleep, and pick it up early</b><span>I save your spot and leave you a note with the very next task.</span></button>
  <button class="mnb grd" data-mnc="grind"><b>Grind to the end</b><span>By your plan${m.more?', breaks included':''}, you finish around ${clock(m.end)}.</span></button>
- <p class="mnf">${S.midKind===2?'Still your call. Last time I ask tonight, promise.':'Your call. I\'m good with either one.'}</p>`)}
+ <p class="mnf">${S.midKind===2?'Still your call. Last time I ask tonight, promise.':'Your call'+cm+'. I\'m good with either one.'}</p>`)}
 function wakeAt(v){const p=String(v||'').split(':').map(Number),d=new Date();if(p.length<2||p.some(isNaN))return 0;d.setHours(p[0],p[1],0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()}
 function midWakeNote(){const at=wakeAt($('mncTime').value),el=$('mncInfo');if(!at){el.textContent='Pick a time first.';return}
  el.innerHTML=`That gives you about ${hm(at-Date.now())} from now.`+(dueAt(S)>Date.now()&&dueAt(S)<at?` <b class="mnw">Heads up: this is due ${esc(dueDay(S))}, before you'd be back.</b>`:'')}
@@ -1875,7 +1910,7 @@ function midBed(){const at=wakeAt($('mncTime').value);if(!at){midWakeNote();retu
  S.note={text:'Start with: "'+(c?c.t.t:'')+'". You planned to be back at '+clock(at)+'.'+(x?'\n'+x:''),at:Date.now()};
  const P=shelveCurrent();if(!P){$('mncInfo').textContent='I could not save this one. Go back and try again.';return}
  L.wake={at,pid:P.pid,set:Date.now()};saveL();lifeSoon();SEL=P.pid;show('shelf');
- midShow(`${midPose('sleep','Professor Mara hugging a pillow')}<h2 id="mncT">Good night</h2><p>You finished <b>${n} task${n===1?'':'s'}</b> this session. "${esc(P.title)}" is on the shelf, with your note tucked inside.</p><p>I can't ring you in the morning, so set an alarm on your phone for <b>${esc(clock(at))}</b>.</p><div class="row"><button class="go" data-mnc="bye">Good night, Professor</button></div>`)}
+ midShow(`${midPose('sleep','Professor Mara hugging a pillow')}<h2 id="mncT">Good night${cm}</h2><p>You finished <b>${n} task${n===1?'':'s'}</b> this session. "${esc(P.title)}" is on the shelf, with your note tucked inside.</p><p>I can't ring you in the morning, so set an alarm on your phone for <b>${esc(clock(at))}</b>.</p><div class="row"><button class="go" data-mnc="bye">Good night, Professor</button></div>`)}
 function midGrind(){const two=S.midKind===2;S.midAt=Date.now();S.midN=doneN();$('mnc').hidden=true;thaw();S.last=Date.now();lastStage=-1;logTL();save();render();tick();react('fistpump',two?'Then we finish it. Fresh pot, last lap. GO!':'To the finish line! Coffee\'s hot, slippers are on. Next task, let\'s GO!')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mnc],[data-mnt]');if(!b)return;audio();const k=b.dataset.mnc;
  if(b.dataset.mnt){$('mncTime').value=b.dataset.mnt;midWakeNote();return}
@@ -2252,7 +2287,7 @@ function officeBits(){const t=officeTier(),o=$('office');if(!o)return;
  $('deskCard').innerHTML=deskCardHTML();
  {const sc=$('studyCard'),h2=studyCard();if(sc&&sc.dataset.h!==h2){sc.innerHTML=h2;sc.dataset.h=h2}}
  $('oMid').innerHTML=deskSVG(t);{const win=L.badges.some(r=>/^hr([5-9]|10)$/.test(r.id));o.classList.toggle('nowin',!win);$('oWinBox').innerHTML=win?windowSVG():'';
-  if(win&&!L.winSeen){L.winSeen=Date.now();saveL();setTimeout(()=>{try{react('sparkle','Psst... look out the window! Is that YOUR trophy out there?!')}catch(e){}},700)}}
+  if(win&&!L.winSeen){L.winSeen=Date.now();saveL();setTimeout(()=>{try{react('sparkle',(ME||'Psst')+'... look out the window! Is that YOUR trophy out there?!')}catch(e){}},700)}}
  const seen=new Set(),pile=L.badges.slice().reverse().filter(r=>!seen.has(r.id)&&seen.add(r.id));
  $('oPile').innerHTML=pile.length?pile.slice(0,24).map(r=>`<button class="pi" data-insp="${esc(r.id)}" data-ikey="${esc(String(r.key??''))}" data-iat="${r.at||''}" title="${esc(B[r.id]?B[r.id].n:'')}" aria-label="${esc(B[r.id]?B[r.id].n:'Badge')}">${svgArt(r.id,r.key)}</button>`).join('')+(pile.length>24?`<button class="pi more" data-gostats="1">+${pile.length-24} more</button>`:'')
   :'<span class="pe">Trophies and medals you earn will pile up here.</span>'}
@@ -2689,7 +2724,7 @@ function rcCheck(){const k=dayKey(weekStart(Date.now()));L.reports=Array.isArray
 function rcMaybeShow(){if(!L.rcNew||CALL||!$('rc').hidden||!$('noteDlg').hidden)return;const R=(L.reports||[]).find(r=>r.key===L.rcNew);L.rcNew=null;saveL();if(R)rcShow(R,false)}
 var RCUR=null;
 function rcShow(R,partial){RCUR=R;const end=new Date(R.ws+6*DAYMS),f=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric'});
- $('rcBody').innerHTML=`<div class="rch"><div class="rcm">${maraSVG()}</div><div><small>Professor Mara's Academy of Marathons</small><h2 id="rcT">${partial?'Progress report':'Weekly report card'}</h2><p>Week of ${esc(f(R.ws))} to ${esc(f(end))}${partial?' (so far)':''}</p></div><div class="rcg" aria-label="Grade ${esc(R.grade)}">${esc(R.grade)}</div></div>
+ $('rcBody').innerHTML=`<div class="rch"><div class="rcm">${maraSVG()}</div><div><small>Professor Mara's Academy of Marathons</small><h2 id="rcT">${partial?'Progress report':'Weekly report card'}</h2><p>${ME?'Student: '+esc(ME)+' · ':''}Week of ${esc(f(R.ws))} to ${esc(f(end))}${partial?' (so far)':''}</p></div><div class="rcg" aria-label="Grade ${esc(R.grade)}">${esc(R.grade)}</div></div>
  <table><tbody>${[['Time working',hm(R.work)],['Days with a real session',R.days+' of 7'],['Best streak',R.streak+' day'+(R.streak===1?'':'s')],['Tasks finished',R.tasks],['Marathons finished',R.finished],['Badges earned',R.badges],['Breaks taken',R.breaks],['Fortnite wins',R.wins],['Sand banked',Math.round(R.sand/MIN)+' min'],['Break overtime',Math.round(R.over/MIN)+' min']].map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
  ${trainHTML(trainOf(R))}
  <div class="rcc"><b>Teacher comments</b><ul id="rcC"></ul><p class="sig">Prof. Mara</p></div>
@@ -2735,8 +2770,8 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 /* ---------- daily clipboard + quick deadlines (Dec 21 2026) ---------- */
 const CBK='marathon-daily-v1',PPK='marathon-pp';
 const abSet=s=>new Set(s.split(';').flatMap(p=>{const [m,ds]=p.split(':');return ds.split(',').map(d=>m+'-'+String(d).padStart(2,'0'))}));
-/* Built-in A/B day calendar: empty in this copy, so every day uses the manual A/B picker. */
-const AB_A=new Set(),AB_B=new Set();
+/* A/B day calendar: arrives in a save file's settings. Days not listed use the manual A/B picker. */
+const AB_A=new Set(SETUP.abA),AB_B=new Set(SETUP.abB);
 const dkey=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 const today=()=>dkey(Date.now());
 const cbId=()=>Math.random().toString(36).slice(2,10);
@@ -2884,18 +2919,18 @@ const pieceName=p=>p.k==='ice'?(p.melt?'Puddle (thawed ice cube)':'Ice cube: hig
 const shortDay=day=>new Date(day+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 
 /* quick deadline presets */
-const ppTime=()=>{let v='';try{v=localStorage.getItem(PPK)||''}catch(e){}return /^\d{1,2}:\d{2}$/.test(v)?v:'09:12'};
+const ppTime=()=>{let v='';try{v=localStorage.getItem(PPK)||''}catch(e){}return /^\d{1,2}:\d{2}$/.test(v)?v:(SETUP.pp||'09:00')};
 function nextPP(){const [h,m]=ppTime().split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
  if(d.getTime()<=Date.now()+60000)d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d.getTime()}
-/* clipboard-only "Work until" times: [hour, minute, button, countdown label] */
-const ATS={noon:[12,0,'12:00pm (Noon)','Until noon'],p220:[14,20,'2:20pm (End of School Day)','Until 2:20 p.m.']};
+/* "Work until" times from the settings: [hour, minute, button, countdown label] */
+const ATS={};SETUP.ats.forEach(a=>{ATS[a.k]=[a.h,a.m,a.b,a.c]});
 function nextAt(k){const d=new Date();d.setHours(ATS[k][0],ATS[k][1],0,0);if(d.getTime()<=Date.now()+60000)d.setDate(d.getDate()+1);return d.getTime()}
 const atDay=v=>dkey(v)===today()?'':' ('+new Date(v).toLocaleDateString([],{weekday:'short'})+')';
 function preHTML(where){const pp=nextPP(),sameDay=dkey(pp)===today();
- return `<div class="pl-pre" data-where="${where}"><span>${where==='clip'?'Quick deadline:':'Count down to:'}</span><button type="button" class="ghost" data-pre="pp">Planning period · ${clock(pp).replace(/\s?AM/i,' a.m.').replace(/\s?PM/i,' p.m.')}${sameDay?'':' ('+new Date(pp).toLocaleDateString([],{weekday:'short'})+')'}</button>${where==='clip'?Object.keys(ATS).map(k=>`<button type="button" class="ghost" data-pre="${k}">${ATS[k][2]}${atDay(nextAt(k))}</button>`).join(''):''}<button type="button" class="ghost" data-pre="mid">Tonight · midnight</button><button type="button" class="lnk" data-pre="edit">change</button><span class="pp-ed" hidden>Planning period ends at <input type="time" class="ppIn" value="${ppTime()}" aria-label="Planning period end time"></span><span class="pp-msg" aria-live="polite"></span></div>`}
+ return `<div class="pl-pre" data-where="${where}"><span>${where==='clip'?'Quick deadline:':'Count down to:'}</span>${SS_PPON?`<button type="button" class="ghost" data-pre="pp">Planning period · ${clock(pp).replace(/\s?AM/i,' a.m.').replace(/\s?PM/i,' p.m.')}${sameDay?'':' ('+new Date(pp).toLocaleDateString([],{weekday:'short'})+')'}</button>`:''}${Object.keys(ATS).map(k=>`<button type="button" class="ghost" data-pre="${k}">${ATS[k][2]}${atDay(nextAt(k))}</button>`).join('')}<button type="button" class="ghost" data-pre="mid">Tonight · midnight</button>${SS_PPON?`<button type="button" class="lnk" data-pre="edit">change</button><span class="pp-ed" hidden>Planning period ends at <input type="time" class="ppIn" value="${ppTime()}" aria-label="Planning period end time"></span>`:''}<span class="pp-msg" aria-live="polite"></span></div>`}
 function preApply(b){const box=b.closest('.pl-pre'),where=box&&box.dataset.where,kind=b.dataset.pre;
  if(kind==='edit'){const e=box.querySelector('.pp-ed');e.hidden=!e.hidden;if(!e.hidden)e.querySelector('input').focus();return}
- const v=kind==='pp'?nextPP():ATS[kind]?nextAt(kind):nextMidnight(),lab=kind==='pp'?'the end of your planning period':'midnight';
+ const v=kind==='pp'?nextPP():ATS[kind]?nextAt(kind):nextMidnight(),lab=kind==='pp'?'the end of your planning period':ATS[kind]?ATS[kind][3].replace(/^Until /,''):'midnight';
  if(where==='plan'&&PD){PD.due=v;const f=$('plDue');if(f)f.value=localInput(v);planSum()}
  else if(where==='set'){S.due=v;save();fillForm();render();try{tick()}catch(e){}}
  else if(where==='clip'){CB.cd={until:v,kind};cdFired=false;cbSave();cbRender();return}
@@ -3066,7 +3101,7 @@ function fireToast(k,lab,msg){const box=$('toasts');if(!box)return;const el=docu
 function fireBurst(em){const w=document.createElement('div');w.className='fburst';w.setAttribute('aria-hidden','true');
  for(let i=0;i<22;i++){const s=document.createElement('i');s.style.left=(5+Math.random()*90)+'%';s.style.animationDelay=(Math.random()*.5)+'s';s.style.fontSize=(18+Math.random()*26)+'px';s.textContent=em||'☢️';w.appendChild(s)}
  document.body.appendChild(w);setTimeout(()=>w.remove(),2600)}
-function noonPing(){if(isWkd(CB.day))return; /* weekdays use the 8:00 and 11:16 five-minute pop-ups */const t=hpTask();if(!t||isDone(t)||t.n||t.mack===CB.day||new Date().getHours()<12||CB.noon===CB.day)return;CB.noon=CB.day;cbSave(1);
+function noonPing(){if(isWkd(CB.day)&&FVAT.some(v=>v<1440))return; /* weekdays with check-ins switched on use the five-minute pop-ups */const t=hpTask();if(!t||isDone(t)||t.n||t.mack===CB.day||new Date().getHours()<12||CB.noon===CB.day)return;CB.noon=CB.day;cbSave(1);
  const box=$('toasts');if(!box)return;const el=document.createElement('div');el.className='toast cbt fire';el.style.setProperty('--tc','#ff7a1a');
  el.innerHTML=`<span class="cbt-a"><img src="mara/work.webp" alt=""></span><span><small>Professor Mara</small><b>Past noon check-in</b><span>“${esc(t.t)}” is still waiting. Five minutes is all it takes to start. Tap to open the clipboard.</span></span>`;
  box.appendChild(el);try{beep()}catch(e){}el.onclick=()=>{el.remove();show('clip')};setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},12000)}
@@ -3185,8 +3220,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MSUG&&$('sugOv')){M
  if(MSUG&&MSUG.own&&t.value.trim()){const ins=[...document.querySelectorAll('.sugIn')],i=ins.indexOf(t);if(i<ins.length-1){ins[i+1].focus();return}if(ins.length<12){MSUG.steps=sugRead();MSUG.steps.push('');cbRender();const n=document.querySelectorAll('.sugIn');if(n.length)n[n.length-1].focus();return}}
  const u=document.querySelector('[data-cb="sugUse"]');if(u)u.click()}else if(t.id==='cedIn'){e.preventDefault();const x=cbT(t.dataset.id);if(x)cbEdSave(x)}else if(t.id==='cbStep'){e.preventDefault();const b=document.querySelector('[data-cb="stepAdd"]');if(b)b.click()}else if(t.classList&&t.classList.contains('chn')){e.preventDefault();t.blur()}});
 
-/* ---------- just five minutes (v76): Mara asks for five minutes on the high-priority task, weekdays at 8:00 and 11:16. CB.five={day,s} = latest slot answered; the running timer FV stays on this device ---------- */
-const FVAT=[480,676];
+/* ---------- just five minutes (v76): Mara asks for five minutes on the high-priority task, on weekdays at the two check-in times from the settings. CB.five={day,s} = latest slot answered; the running timer FV stays on this device ---------- */
+const FVAT=SETUP.five.map(v=>v==null?1e9:v);
 let FV=null;try{FV=JSON.parse(localStorage.getItem('marathon-five'))}catch(e){}
 const fvSave=()=>{try{if(FV)localStorage.setItem('marathon-five',JSON.stringify(FV));else localStorage.removeItem('marathon-five')}catch(e){}};
 function fvSlot(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return CB.day!==today()||!isWkd(CB.day)?-1:m>=FVAT[1]?1:m>=FVAT[0]?0:-1}
@@ -3196,7 +3231,7 @@ const fvClose=()=>{$('five').hidden=true};
 function fvBusy(){return !!(CALL||!$('mnc').hidden||!$('noteDlg').hidden||!$('rc').hidden||$('case')||$('sugOv')||view==='plan')}
 function fvTyping(){const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox')}
 function fvShow(k,t){const box=$('five'),late=fvSlot()===1;box.dataset.k=k;
- $('fvBody').innerHTML=k==='ask'?`<img class="mnp" src="mara/work.webp" alt="Professor Mara"><h2 id="fvH">${!late?'Good morning!':new Date().getHours()<12?'Lunch! Prime work time.':'Got five minutes?'}</h2><p>${late?'This one is still waiting:':'Your big one today:'}</p><div class="brgt"><small>☢️ High priority</small><b>${esc(t.t)}</b></div><p>Just five minutes. That's all I'm asking. If you want to stop after that, you can.</p><button class="go brgo" data-five="go">Start my five minutes</button><button class="brgl" data-five="later">Not right now</button>`
+ $('fvBody').innerHTML=k==='ask'?`<img class="mnp" src="mara/work.webp" alt="Professor Mara"><h2 id="fvH">${!late?'Good morning'+cm+'!':FVAT[1]===676&&new Date().getHours()<12?'Lunch! Prime work time.':'Got five minutes?'}</h2><p>${late?'This one is still waiting:':'Your big one today:'}</p><div class="brgt"><small>☢️ High priority</small><b>${esc(t.t)}</b></div><p>Just five minutes. That's all I'm asking. If you want to stop after that, you can.</p><button class="go brgo" data-five="go">Start my five minutes</button><button class="brgl" data-five="later">Not right now</button>`
   :`<img class="mnp" src="mara/work.webp" alt="Professor Mara"><h2 id="fvH">That's five minutes!</h2><p>You started “${esc(t.t)}”, and starting was the hard part. Want to keep going?</p><button class="go brgo" data-five="more">Keep going</button><div class="row"><button class="ghost" data-five="done">It's done!</button><button class="ghost" data-five="stop">That's enough for now</button></div>`;
  box.hidden=false;chime();const g=box.querySelector('.brgo');if(g)g.focus()}
 function fvTick(){const box=$('five'),now=Date.now(),k=box.hidden?'':box.dataset.k;
@@ -3207,7 +3242,7 @@ function fvTick(){const box=$('five'),now=Date.now(),k=box.hidden?'':box.dataset
  if(want&&!k&&LIFEOK&&(!DB||CBOK)&&!fvBusy()&&!fvTyping()&&!(S.started&&S.mode==='work'&&!S.frozen&&curCp()>=0))fvShow('ask',t)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-five]');if(!b)return;audio();const a=b.dataset.five;
  if(a==='go'){const t=hpTask();if(!t||isDone(t))return;const n=Date.now();FV={id:t.id,day:CB.day,start:n,end:n+5*MIN};fvSave();fvMark();t.mack=CB.day;fvClose();cbSave();show('clip');react('determined','Five minutes on the clock. Go!')}
- if(a==='later'){fvMark();fvClose();cbSave();react('gentle',fvSlot()===1?'Okay. The button is on your clipboard whenever you want it.':'Okay. I\'ll ask again at 11:16.')}
+ if(a==='later'){fvMark();fvClose();cbSave();react('gentle',fvSlot()===1||FVAT[1]>=1440?'Okay. The button is on your clipboard whenever you want it.':'Okay. I\'ll ask again at '+ssClock(Math.floor(FVAT[1]/60),FVAT[1]%60)+'.')}
  if(a==='more'&&FV){FV.open=1;fvSave();fvClose();react('fistpump','That\'s it! Keep rolling.')}
  if(a==='stop'){FV=null;fvSave();fvClose();if(view==='clip')cbRender();react('gentle','You showed up for it. That counts.')}
  if(a==='done'){const t=FV&&cbT(FV.id);if(!t)return;fvClose();if(t.bk&&bkState(t)){FV=null;fvSave();bkOpen(t,b);return}FV=null;fvSave();if(!isDone(t)){if(t.rep)t.all=true;else t.d=true;cbLogOn(t);cbAward()}cbSave();cbRender()}
@@ -3452,6 +3487,146 @@ fillForm();cro.observe($('chartBox'));render();quiet(tick);show(S.started&&totN(
  function wfSoon(ms){if(typeof WF==='undefined'||!WF)return;clearTimeout(WF.t);WF.t=setTimeout(()=>{wfPush().catch(()=>{})},ms||4000)}
  function wfRoute(){const h=String(location.hash||'').toLowerCase();if(h==='#clipboard')show('clip');else if(h==='#marathon')show(S.pid&&totN()?'session':'shelf')}
  wfRoute();addEventListener('hashchange',wfRoute);wfSoon(10000);
+/* ---------- v106: save state. One file holds the desk, the shelf, the bookends, the clipboard and every lifetime record.
+   Loading never replaces anything outright: the file is treated like another device and goes through the same merges as the cloud copy
+   (mergeLife, mergeRemote, sessIn, beIn, cbIn), plus ssDays for clipboard days only one copy recorded. Before anything changes, the two copies
+   are compared and the result is previewed (ssPreview), and the current state is backed up in this browser (SSBK). ---------- */
+const SS_WEB=true,SS_NAME=ME;
+const SSV=1,SSBK='marathon-backup-v1',SSPREF=['marathon-fit','marathon-sound','marathon-star','marathon-pippa','marathon-drawer'];
+const SSICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 3v6h9V3M7 21v-7h10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+let SSF=null,SSMODE='';
+const ssLS={get:k=>{try{return window.localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{window.localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{window.localStorage.removeItem(k)}catch(e){}}};
+const ssNum=v=>typeof v==='number'&&isFinite(v)?v:0;
+const ssCur=()=>({S,L,SHELF,SDEL,CB,BE,KEEPQ});
+/* the personal settings that travel in the file. Only the GitHub copy reads them back; the Claude timer has them built in. */
+function ssSetupOut(){return {name:SS_NAME,pp:SS_PPON?ppTime():'',ats:Object.keys(ATS).map(k=>({k,h:ATS[k][0],m:ATS[k][1],b:ATS[k][2],c:ATS[k][3]})),five:FVAT.map(v=>v<1440?v:null),abA:[...AB_A],abB:[...AB_B],dd:Object.assign({},DDSEED)}}
+function ssSnap(){try{save(1);saveL()}catch(e){}const prefs={};SSPREF.forEach(k=>{const v=ssLS.get(k);if(v!=null)prefs[k]=v});
+ return {app:'marathon-timer',v:SSV,at:Date.now(),from:SS_WEB?'web':'claude',data:clone(ssCur()),prefs,setup:ssSetupOut()}}
+function ssStats(d){const l=d.L||{},c=d.CB||{},s=d.S||{},ids=new Set((Array.isArray(d.SHELF)?d.SHELF:[]).filter(b=>b&&b.pid).map(b=>b.pid));if(hasPlan(s)&&s.pid)ids.add(s.pid);
+ const st=[...(Array.isArray(c.pile)?c.pile:[]),...(Array.isArray(c.placed)?c.placed:[])].filter(p=>p&&p.k!=='ice').length;
+ return {at:Math.max(ssNum(s.actAt),ssNum(c.actAt))||ssNum(l.updatedAt),books:ids.size,tasks:ssNum(l.tasks),workMs:ssNum(l.workMs),done:ssNum(l.completed),medals:Array.isArray(l.badges)?l.badges.length:0,stickers:st,days:Object.keys(c.doneLog||{}).length,desk:hasPlan(s)?String(s.title||'Untitled'):''}}
+/* the same decision cbIn makes: does the file's clipboard replace this one? */
+function ssClipFileWins(r){if(!r||!Array.isArray(r.tasks))return false;const la=CB.actAt||0,ra=cbAct(r),lb=CB.actBy||'',rb=r.actBy||'';
+ if(rb&&rb===DEV&&ra<la)return false;if(ra>la||(ra===la&&rb>lb))return true;if(ra<la||(ra===la&&rb<lb))return false;return (r.day||'')>(CB.day||'')}
+/* clipboard days: a past day that only the other copy worked on (this copy has no record of it, or passed through it with nothing done) comes across whole, with its stars, stickers, stamps and history. A day both copies worked on keeps the newer copy's version. Returns the number of days brought over. */
+function ssDays(into,lo){if(!lo||typeof lo!=='object')return 0;const K=['hist','doneLog','starsGot','stamped','flameGot','dayType'];K.forEach(k=>{if(!into[k]||typeof into[k]!=='object')into[k]={}});
+ ['pile','placed','clog'].forEach(k=>{if(!Array.isArray(into[k]))into[k]=[]});
+ const all=X=>[...(Array.isArray(X.pile)?X.pile:[]),...(Array.isArray(X.placed)?X.placed:[])].filter(p=>p&&p.id);
+ const busy=(X,d)=>ssNum((X.doneLog||{})[d])>0||ssNum((X.starsGot||{})[d])>0||all(X).some(p=>p.day===d&&p.k!=='ice');
+ const days=new Set(),t0=today();['doneLog','starsGot'].forEach(k=>Object.keys(lo[k]||{}).forEach(d=>days.add(d)));all(lo).forEach(p=>{if(p.day)days.add(p.day)});
+ const ids=new Set(all(into).map(p=>p.id));let n=0;
+ [...days].sort().forEach(d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>=t0||d===into.day||!busy(lo,d)||busy(into,d))return;
+  K.forEach(k=>{if(lo[k]&&lo[k][d]!=null)into[k][d]=clone(lo[k][d])});
+  const mine=p=>p&&p.day===d;[...into.pile,...into.placed].filter(mine).forEach(p=>ids.delete(p.id));into.pile=into.pile.filter(p=>!mine(p));into.placed=into.placed.filter(p=>!mine(p));
+  ['pile','placed'].forEach(k=>(Array.isArray(lo[k])?lo[k]:[]).forEach(p=>{if(p&&p.id&&p.day===d&&!ids.has(p.id)){into[k].push(clone(p));ids.add(p.id)}}));
+  into.clog=into.clog.filter(e=>!(e&&e.day===d)).concat((Array.isArray(lo.clog)?lo.clog:[]).filter(e=>e&&e.day===d).map(clone));n++});
+ if(n)into.clog.sort((a,b)=>ssNum(a&&a.ts)-ssNum(b&&b.ts));return n}
+/* what the numbers would be after loading, worked out on copies: nothing here touches the real state */
+function ssPreview(d){const ml=d.L&&typeof d.L==='object'?mergeLife(clone(L),clone(d.L)):clone(L),gone=ml.sdel||{};
+ const ids=new Set(SHELF.filter(b=>b&&b.pid&&(!gone[b.pid]||b.pid===S.pid)).map(b=>b.pid));
+ (Array.isArray(d.SHELF)?d.SHELF:[]).forEach(r=>{if(r&&r.pid&&!isGhost(r)&&!SDEL.includes(r.pid)&&!gone[r.pid])ids.add(r.pid)});
+ let desk=hasPlan(S)?String(S.title||'Untitled'):'',moved='';const r=d.S;
+ if(r&&Array.isArray(r.cps)){const la=S.actAt||0,ra=actOf(r),lb=S.actBy||'',rb=r.actBy||'',mine=(rb&&rb===DEV&&ra<la)||la>ra||(la===ra&&lb>=rb),lk=hasPlan(S)?S.pid||'?':'',rk=hasPlan(r)?r.pid||'?':'';
+  if(!mine){desk=hasPlan(r)?String(r.title||'Untitled'):'';if(lk&&lk!==rk)moved=String(S.title||'Untitled')}else if(rk&&rk!==lk&&!SHELF.some(x=>x&&x.pid===r.pid&&x.cps))moved=String(r.title||'Untitled');
+  if(hasPlan(r)&&r.pid)ids.add(r.pid)}
+ if(hasPlan(S)&&S.pid)ids.add(S.pid);
+ let c=CB;if(d.CB&&Array.isArray(d.CB.tasks)){const fw=ssClipFileWins(d.CB);c=clone(fw?Object.assign(cbDef(),d.CB):CB);ssDays(c,fw?CB:d.CB)}
+ return Object.assign(ssStats({L:ml,CB:c}),{at:Math.max(ssStats(ssCur()).at,ssStats(d).at),books:ids.size,desk,moved})}
+function ssParse(t){let f=null;try{f=JSON.parse(t)}catch(e){}const bad='That file is not a Marathon Timer save.';
+ if(!f||typeof f!=='object'||f.app!=='marathon-timer'||!f.data||typeof f.data!=='object')throw bad;
+ if(!(f.v<=SSV))throw 'This save came from a newer version of the timer. Update this copy first, then load it.';
+ const d=f.data,cpOk=c=>c&&typeof c.t==='string'&&Array.isArray(c.tasks)&&c.tasks.every(x=>x&&typeof x.t==='string'&&typeof x.m==='number');
+ if(d.S!=null&&!(typeof d.S==='object'&&Array.isArray(d.S.cps)&&d.S.cps.every(cpOk)))throw bad;
+ if(d.L!=null&&(typeof d.L!=='object'||Array.isArray(d.L)))throw bad;
+ if(d.SHELF!=null&&!(Array.isArray(d.SHELF)&&d.SHELF.every(b=>b&&typeof b==='object'&&(!b.cps||(Array.isArray(b.cps)&&b.cps.every(cpOk))))))throw bad;
+ if(d.CB!=null&&!(typeof d.CB==='object'&&Array.isArray(d.CB.tasks)))throw bad;
+ f.at=ssNum(f.at);return f}
+async function ssDownload(o,name){const txt=JSON.stringify(o);
+ if(window.claude&&window.claude.use){if(!DLS)await dlUse();if(!DLS)throw{code:'host_unavailable'};await DLS.save({filename:name,data:txt});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const ssBk=()=>{try{const b=JSON.parse(ssLS.get(SSBK));return b&&b.app==='marathon-timer'&&b.data?b:null}catch(e){return null}};
+const ssErr=x=>{const c=x&&x.code;return c==='declined'?'Not saved.':c==='rate_limited'?'Wait a moment, then try again.':c==='host_unavailable'?'This app cannot save files. Open the timer in a browser and try again.':'Could not save. Try again.'};
+function ssShow(h){$('ssBody').innerHTML=h;$('ss').hidden=false;const b=$('ssBody');b.scrollTop=0;b.focus()}
+function ssClose(){$('ss').hidden=true;SSF=null;SSMODE='';const b=$('ssBtn');if(b)b.focus()}
+function ssHome(note){SSMODE='';SSF=null;const bk=ssBk();
+ ssShow(`<h2 id="ssT">${SSICO}Save state</h2><p>One file with your desk, your shelf, your clipboard and every medal. Save it here, then load it in another browser to pick up where you left off.</p>
+ <div class="row"><button class="go" data-ss="save">Save to a file</button><button class="ghost" data-ss="pick">Load a save file</button></div>
+ <p id="ssMsg" aria-live="polite">${esc(note||'')}</p>
+ ${bk?`<p>A backup from just before your last load is kept in this browser (${esc(when(ssNum(bk.at)))}).</p><div class="row"><button class="ghost" data-ss="bkSave">Save that backup to a file</button>${SS_WEB?'<button class="ghost" data-ss="undo">Undo that load</button>':''}</div>`:''}
+ ${SS_WEB?'<div class="row"><button class="ghost" data-ss="setup">Change name and times</button></div>':''}
+ <p>Loading never erases anything. It merges the file with what is here and checks every record first. The file holds your project names, so keep it somewhere private.</p>
+ <div class="row"><button class="ghost" data-ss="close">Close</button></div>`)}
+const ssWhen=ms=>new Date(ms).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const SSROWS=[['at','Last change',v=>v?ssWhen(v):'never'],['books','Books',v=>String(v)],['tasks','Tasks finished',v=>v.toLocaleString()],['workMs','Time worked',v=>hm(v)],['done','Marathons finished',v=>String(v)],['medals','Medals',v=>String(v)],['stickers','Clipboard stickers',v=>String(v)],['days','Clipboard days',v=>String(v)]];
+function ssCompare(f){const a=ssStats(ssCur()),b=ssStats(f.data),m=ssPreview(f.data),low=SSROWS.filter(r=>r[0]!=='at'&&m[r[0]]<Math.max(a[r[0]],b[r[0]])).map(r=>r[0]);
+ const same=SSROWS.every(r=>r[0]==='at'||m[r[0]]===a[r[0]])&&m.desk===a.desk&&!m.moved;
+ const rows=SSROWS.map(([k,lab,fm])=>`<tr><td>${lab}</td><td>${esc(fm(a[k]))}</td><td>${esc(fm(b[k]))}</td><td class="${low.includes(k)?'dn':k!=='at'&&m[k]>a[k]?'up':''}">${esc(fm(m[k]))}</td></tr>`).join('');
+ ssShow(`<h2 id="ssT">${SSICO}Check before loading</h2><p>This save was made ${f.at?esc(when(f.at)):'at an unknown time'} ${f.from==='web'?'in a browser copy':'in the Claude timer'}${f.bk?' (an automatic backup)':''}.</p>
+ <table><thead><tr><th scope="col"></th><th scope="col">Here now</th><th scope="col">Save file</th><th scope="col">After loading</th></tr></thead><tbody>${rows}</tbody></table>
+ <p>${m.desk?'On the desk after loading: <b>'+esc(m.desk)+'</b>.':'The desk will be clear after loading.'}${m.moved?' “'+esc(m.moved)+'” goes on the shelf.':''}</p>
+ ${low.length?`<p class="sswarn">Heads up: ${esc(SSROWS.filter(r=>low.includes(r[0])).map(r=>r[1].toLowerCase()).join(', '))} would end up lower than in one of the two copies. That happens when something was deleted on purpose, or when both copies were used on the same day. The newer copy's version is kept.</p>`:same?'<p class="ssok">This save holds nothing that is missing here. Loading it changes nothing.</p>':'<p class="ssok">✓ Checked: no record goes down. Loading only adds what is missing here.</p>'}
+ <p>How things are right now is backed up in this browser first.</p>
+ <div class="row"><button class="go" data-ss="apply">${low.length?'Load anyway':'Load and merge'}</button><button class="ghost" data-ss="${SSMODE==='first'?'welcome':'home'}">Cancel</button></div><p id="ssMsg" aria-live="polite"></p>`)}
+async function ssApply(){const f=SSF;if(!f||DEMO)return;const d=f.data,msg=$('ssMsg'),was=ssStats(ssCur()),before=ssSnap();before.bk=1;
+ if(!ssLS.set(SSBK,JSON.stringify(before))){ssLS.del(SSBK);try{await ssDownload(before,'Marathon backup '+dayKey(Date.now())+'.json')}catch(e){if(msg){msg.className='sswarn';msg.textContent='A backup could not be made first, so nothing was loaded.'}return}}
+ let fail=false;
+ try{if(d.L&&typeof d.L==='object'){L=mergeLife(L,clone(d.L));try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}}catch(e){fail=true;console.error(e)}
+ try{if(Array.isArray(d.SHELF)){const keep=REMOTE;REMOTE=d.SHELF.filter(b=>b&&b.pid).map(clone);try{quiet(()=>mergeRemote())}finally{REMOTE=keep}}}catch(e){fail=true;console.error(e)}
+ try{if(d.S&&Array.isArray(d.S.cps))sessIn(clone(d.S));(Array.isArray(d.KEEPQ)?d.KEEPQ:[]).forEach(X=>{quiet(()=>keepLater(clone(X)))})}catch(e){fail=true;console.error(e)}
+ try{if(d.BE)quiet(()=>beIn(clone(d.BE)))}catch(e){fail=true;console.error(e)}
+ try{if(d.CB&&Array.isArray(d.CB.tasks)){const lo=clone(ssClipFileWins(d.CB)?CB:d.CB);cbIn(clone(d.CB));if(ssDays(CB,lo))cbSave()}}catch(e){fail=true;console.error(e)}
+ Object.keys(f.prefs&&typeof f.prefs==='object'?f.prefs:{}).forEach(k=>{if(SSPREF.includes(k)&&ssLS.get(k)==null&&typeof f.prefs[k]==='string')ssLS.set(k,f.prefs[k].slice(0,200))});
+ /* the merged copy is now the newest anywhere: send it to the cloud copy too, through the usual read-combine-write */
+ try{save(1);lifeSoon();sessSoon();bePush();cbPushSoon(1500);if(DB&&synced)for(const P of SHELF)if(shelfNew(P))DB.doc('shelf/'+P.pid).set(clone(P)).catch(()=>{})}catch(e){console.error(e)}
+ try{fillForm();render();quiet(tick);if(view==='shelf')renderShelf();if(view==='clip')cbRender();else cbDeskRender()}catch(e){console.error(e)}
+ SSF=null;const now=ssStats(ssCur()),down=SSROWS.filter(r=>r[0]!=='at'&&now[r[0]]<was[r[0]]),ch=SSROWS.filter(r=>r[0]!=='at'&&now[r[0]]!==was[r[0]]).map(r=>`${r[1]}: ${r[2](was[r[0]])} → ${r[2](now[r[0]])}`);
+ if(SS_WEB&&!fail&&!down.length){ssLS.set(SSK,JSON.stringify(ssClean(f.setup&&typeof f.setup==='object'?f.setup:SETUP)));ssShow(`<h2 id="ssT">${SSICO}Loaded</h2><p>Restarting the timer with your save…</p>`);setTimeout(()=>location.reload(),900);return}
+ const wasFirst=SSMODE==='first';SSMODE='';
+ ssShow(`<h2 id="ssT">${SSICO}${fail||down.length?'Loaded, with a problem':'Loaded'}</h2>
+ ${down.length?`<p class="sswarn">${esc(down.map(r=>r[1]).join(', '))} went down, which should not happen and is a bug worth reporting. Nothing is lost: the backup from before the load is under Save state.</p>`:fail?'<p class="sswarn">Part of the save could not be merged. Everything that was here is still here, and the backup from before the load is under Save state.</p>':'<p class="ssok">✓ Merged. No record went down.</p>'}
+ <p>${ch.length?esc(ch.join(' · ')):'The numbers are the same as before.'}</p>
+ <div class="row"><button class="go" data-ss="${wasFirst?'setup':'close'}">${wasFirst?'Continue':'Done'}</button></div>`);if(wasFirst)SSMODE='first'}
+
+/* undo (GitHub copy only: there is no cloud copy to merge things back in): put the backup back and restart */
+function ssUndo(){const b=ssBk();if(!b||DEMO)return;const d=b.data,w=(k,v)=>ssLS.set(k,JSON.stringify(v));
+ /* memory first: closing the page saves from memory, and that must not put the merged copy back */
+ if(d.S&&Array.isArray(d.S.cps))S=clone(d.S);if(d.L&&typeof d.L==='object')L=clone(d.L);SHELF=Array.isArray(d.SHELF)?clone(d.SHELF):[];SDEL=Array.isArray(d.SDEL)?clone(d.SDEL):[];if(d.CB&&Array.isArray(d.CB.tasks))CB=Object.assign(cbDef(),clone(d.CB));if(beOk(d.BE))BE=clone(d.BE);KEEPQ=Array.isArray(d.KEEPQ)?clone(d.KEEPQ):[];
+ w(KEY,S);w(LKEY,L);w('marathon-shelf-v1',SHELF);w('marathon-shelf-del-v1',SDEL);w(CBK,CB);w('marathon-ends-v1',BE);w('marathon-keepq',KEEPQ);
+ if(b.setup)w(SSK,ssClean(b.setup));ssLS.del(SSBK);ssShow(`<h2 id="ssT">${SSICO}Undone</h2><p>Restarting the timer the way it was before that load…</p>`);setTimeout(()=>location.reload(),700)}
+function ssWelcome(){SSMODE='first';SSF=null;ssShow(`<div class="ssw"><img src="faces/cheerful.webp" alt="Professor Mara"><h2 id="ssT">Welcome to the Marathon Timer</h2>
+ <p>Have a save file from another browser? Load it and pick up where you left off. Otherwise, start fresh.</p>
+ <div class="row"><button class="go" data-ss="pick">Load save state</button><button class="ghost" data-ss="setup">Start fresh</button></div>
+ <p id="ssMsg" aria-live="polite"></p><p>Everything stays in this browser. Nothing is uploaded.</p></div>`)}
+function ssSetup(){const first=SSMODE==='first',s=SETUP,t2=v=>v==null?'':String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+ const row=i=>{const a=s.ats[i];return `<div class="ssr"><input id="ssL${i}" maxlength="24" autocomplete="off" placeholder="${['Lunch','End of the day','Evening'][i]}" aria-label="Name for time ${i+1}" value="${a?esc(a.n||''):''}"><input id="ssT${i}" type="time" aria-label="Time ${i+1}" value="${a?t2(a.h*60+a.m):''}"></div>`};
+ ssShow(`<h2 id="ssT">${first?'Start fresh':'Name and times'}</h2><div class="ssf">
+ <label>What should Mara call you? (optional)<input id="ssName" maxlength="24" autocomplete="off" value="${esc(s.name)}"></label>
+ <h3>Times you often work until</h3><p>Each one becomes a one-tap countdown. Midnight is always there. Leave a row empty to skip it.</p>${[0,1,2].map(row).join('')}
+ <h3>Five-minute check-ins on weekdays</h3><p>At these times Mara asks for five minutes on your top-priority task. Leave them empty to turn this off.</p>
+ <div class="ssr two"><input id="ssF0" type="time" aria-label="First check-in time" value="${t2(s.five[0])}"><input id="ssF1" type="time" aria-label="Second check-in time" value="${t2(s.five[1])}"></div></div>
+ <div class="row"><button class="go" data-ss="setupSave">${first?'Start':'Save'}</button><button class="ghost" data-ss="${first?'welcome':'home'}">${first?'Back':'Cancel'}</button></div>`)}
+function ssSetupSave(){const g=id=>String(($(id)||{}).value||'').trim(),tm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v);return m?+m[1]*60+ +m[2]:null},ats=[];
+ [0,1,2].forEach(i=>{const t=tm(g('ssT'+i));if(t==null)return;const old=SETUP.ats[i],n=g('ssL'+i),h=Math.floor(t/60),m=t%60,keep=old&&old.h===h&&old.m===m&&(old.n||'')===n;ats.push(keep?old:{k:old?old.k:'t'+(i+1),h,m,n})});
+ const five=[tm(g('ssF0')),tm(g('ssF1'))].filter(v=>v!=null).sort((x,y)=>x-y);while(five.length<2)five.push(null);
+ ssLS.set(SSK,JSON.stringify(ssClean(Object.assign({},SETUP,{name:g('ssName'),ats,five}))));
+ ssShow(`<h2 id="ssT">${SSICO}All set</h2><p>Restarting the timer…</p>`);setTimeout(()=>location.reload(),600)}
+
+$('ssBtn').addEventListener('click',()=>{if(DEMO){try{react('gentle','Save state is switched off in dev mode. Leave dev mode first.')}catch(e){}return}ssHome()});
+$('ss').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b||b.disabled)return;const a=b.dataset.ss,msg=()=>$('ssMsg');
+ if(a==='close'){ssClose();return}
+ if(a==='home'){ssHome();return}
+ if(a==='pick'){const f=$('ssFile');f.value='';f.click();return}
+ if(a==='save'||a==='bkSave'){const o=a==='save'?ssSnap():ssBk();if(!o)return;b.disabled=true;
+  ssDownload(o,(a==='save'?'Marathon save ':'Marathon backup ')+dayKey(ssNum(o.at)||Date.now())+'.json').then(()=>{if(msg()){msg().className='ssok';msg().textContent=window.claude?'Saved.':'Saved. Look in your downloads folder.'}}).catch(x=>{console.error(x);if(msg()){msg().className='sswarn';msg().textContent=ssErr(x)}}).finally(()=>{b.disabled=false});return}
+ if(a==='apply'){b.disabled=true;ssApply().catch(x=>{console.error(x);ssHome('Something went wrong while loading. Nothing was erased.')});return}
+ if(a==='welcome'){ssWelcome();return}if(a==='setup'){ssSetup();return}if(a==='setupSave'){ssSetupSave();return}if(a==='undo'){ssUndo();return}});
+$('ssFile').addEventListener('change',async e=>{const fl=e.target.files&&e.target.files[0];if(!fl||DEMO)return;
+ try{if(fl.size>30e6)throw 'That file is too big to be a Marathon Timer save.';SSF=ssParse(await fl.text());ssCompare(SSF)}
+ catch(x){SSF=null;const m=$('ssMsg');if(typeof x!=='string')console.error(x);if(m){m.className='sswarn';m.textContent=typeof x==='string'?x:'That file could not be read.'}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ss').hidden&&SSMODE!=='first'){e.preventDefault();ssClose()}},true);
+
+/* first visit in a browser with nothing saved: ask before anything else. Until an answer is given nothing is stored as a setup, so the question comes back next time. */
+if(SS_WEB&&!SS_SET&&!hasPlan(S)&&!SHELF.length&&!(L.tasks>0)&&!(L.workMs>0)&&!CB.tasks.length&&!Object.keys(CB.doneLog||{}).length)ssWelcome();
 /* v100: a new version reloads the page for anyone who has it open. A half-typed task edit and notepad line are handed across the reload */
 try{const H=window.claude&&window.claude.hot;if(H&&H.snapshot&&H.ready){
  const get=()=>{let ted=null;if(ETK&&editing){const c=S.cps.findIndex(k=>k.tasks.includes(ETK.o));if(c>=0)ted={c,t:S.cps[c].tasks.indexOf(ETK.o),was:ETK.o.t,n:String(ETK.n),m:String(ETK.m)}}return{ted,pad:String($('padIn').value||'')}};
